@@ -1,0 +1,63 @@
+{{- if .Values.policies.busyboxEscalation.enabled }}
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: "linux-busybox-privilege-escalation"
+  annotations:
+    description: "Detects privilege escalation attempts using 'busybox' command with 'sudo' and 'sh' options."
+    author: "Isovalent now part of Cisco"
+    source: "https://github.com/splunk/security_content/blob/develop/detections/endpoint/linux_busybox_privilege_escalation.yml"
+    os: "linux"
+    mitre_technique: "T1548.003"
+    mitre_tactic: "TA0004;TA0005"
+spec:
+  {{- if .Values.policies.busyboxEscalation.namespaces }}
+  podSelector:
+    matchNamespaces:
+    {{- range .Values.policies.busyboxEscalation.namespaces }}
+    - {{ . }}
+    {{- end }}
+  {{- else }}
+  podSelector: {}
+  {{- end }}
+  file:
+    podSelector: {}
+    file_paths_patterns:
+    - type: FilePrefixSuffix
+      file_prefix_suffix:
+        prefix: "/bin/"
+        suffix: "busybox"
+    - type: FilePrefixSuffix
+      file_prefix_suffix:
+        prefix: "/usr/bin/"
+        suffix: "busybox"
+    - type: FilePrefixSuffix
+      file_prefix_suffix:
+        prefix: "/sbin/"
+        suffix: "busybox"
+    - type: FilePrefixSuffix
+      file_prefix_suffix:
+        prefix: "/usr/sbin/"
+        suffix: "busybox"
+    - type: FilePrefixSuffix
+      file_prefix_suffix:
+        prefix: "/opt/"
+        suffix: "busybox"
+    - type: FilePrefixSuffix
+      file_prefix_suffix:
+        prefix: "/snap/"
+        suffix: "busybox"
+    {{- range .Values.policies.busyboxEscalation.additionalPaths }}
+    - type: FilePrefixSuffix
+      file_prefix_suffix:
+        prefix: "{{ .prefix }}"
+        suffix: "{{ .suffix }}"
+    {{- end }}
+    selectors:
+    - matchOperations:
+      - operator: "In"
+        values:
+        - "FILE_EXEC"
+      matchActions:
+      - action: "Post"
+{{- end }}

@@ -1,0 +1,5 @@
+policies:
+  busyboxEscalation:
+    enabled: true
+    namespaces: []  # Vacío significa todos los namespaces
+    additionalPaths: []  # Rutas adicionales para busybox
